@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="container py-5 text-center">
+  <h2 class="mb-4">Generate Timetable</h2>
+  <p>Generates timetable using current configuration, classes and teachers.</p>
+  <form method="POST">
+    <button type="submit" class="btn btn-primary btn-lg">Generate Timetable</button>
+  </form>
+  <p class="mt-3 text-muted">
+    High-credit subjects are prioritized in morning periods. Low/no-credit subjects are pushed toward end-of-day.
+    Labs require consecutive normal slots.
+  </p>
+</div>
+{% endblock %}

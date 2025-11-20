@@ -1,0 +1,4 @@
+dnspython
+Flask==3.0.0
+pymongo==4.6.1
+pandas==2.2.2

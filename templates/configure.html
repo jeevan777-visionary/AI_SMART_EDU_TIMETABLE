@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="container py-4">
+  <h2 class="text-center mb-4">⚙️ Configure Time Slots</h2>
+
+  <div class="card p-3 mb-4">
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Lab span (consecutive periods)</label>
+        <input type="number" class="form-control" name="lab_span" value="{{ cfg.lab_span or 2 }}" min="2" />
+      </div>
+      <table class="table table-bordered text-center mb-3">
+        <thead>
+          <tr>
+            <th style="width:70%">Time slot label (e.g. 09:00-09:50)</th>
+            <th style="width:30%">Type</th>
+          </tr>
+        </thead>
+        <tbody id="slotTable">
+          {% if cfg.slots %}
+            {% for s in cfg.slots %}
+            <tr>
+              <td><input class="form-control" name="slotLabel[]" value="{{ s.label }}" placeholder="HH:MM-HH:MM"></td>
+              <td>
+                <select class="form-select" name="slotType[]">
+                  <option value="Normal" {% if s.type == 'Normal' %}selected{% endif %}>Normal</option>
+                  <option value="Break" {% if s.type == 'Break' %}selected{% endif %}>Break</option>
+                  <option value="Lunch" {% if s.type == 'Lunch' %}selected{% endif %}>Lunch</option>
+                </select>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td><input class="form-control" name="slotLabel[]" placeholder="09:00-09:50"></td>
+              <td>
+                <select class="form-select" name="slotType[]">
+                  <option>Normal</option><option>Break</option><option>Lunch</option>
+                </select>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="addRow()">+ Add Slot</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card p-3">
+    <h5>Current slots preview</h5>
+    {% if cfg.slots %}
+    <ul class="list-group">
+      {% for s in cfg.slots %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ s['label'] }} <span class="badge bg-primary">{{ s['type'] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="text-muted">No slots configured yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function addRow() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="form-control" name="slotLabel[]" placeholder="HH:MM-HH:MM"></td>
+    <td>
+      <select class="form-select" name="slotType[]">
+        <option>Normal</option><option>Break</option><option>Lunch</option>
+      </select>
+    </td>`;
+  document.getElementById('slotTable').appendChild(tr);
+}
+</script>
+{% endblock %}

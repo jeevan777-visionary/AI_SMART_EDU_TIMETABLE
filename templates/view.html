@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  @media print {
+    .no-print { display: none !important; }
+    .card { box-shadow: none !important; }
+  }
+  .cell-form select, .cell-form button { font-size: .85rem; padding: .15rem .25rem; }
+</style>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">📅 Generated Timetables</h2>
+    <div class="no-print d-flex gap-2">
+      <a href="{{ url_for('generate') }}" class="btn btn-outline-secondary">Regenerate</a>
+      <button class="btn btn-outline-primary" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  {% if not tables %}
+    <p class="text-center text-muted">No timetable generated yet. Use Generate page.</p>
+  {% endif %}
+
+  {% for cname, tbl in tables.items() %}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header card-header-blue p-3 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">{{ cname }}</h5>
+      <div class="no-print">
+        <a class="btn btn-sm btn-light" href="{{ url_for('export_csv', cname=cname) }}">Export CSV</a>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-bordered mb-0 text-center align-middle">
+        <thead>
+          <tr>
+            <th style="width:12%">Day / Time</th>
+            {% for s in tbl.slots %}
+              <th>{{ s.label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in tbl.days %}
+          {% set dindex = loop.index0 %}
+          <tr>
+            <th>{{ day }}</th>
+            {% for s in tbl.slots %}
+              {% set sindex = loop.index0 %}
+              {% set cell = tbl.grid[dindex][sindex] %}
+              {% if s.type == 'Break' %}
+                <td class="slot-break">Break</td>
+              {% elif s.type == 'Lunch' %}
+                <td class="slot-lunch">Lunch</td>
+              {% else %}
+                <td>
+                  <div class="d-flex flex-column gap-1">
+                    <div>{{ cell }}</div>
+                    <!-- inline edit form -->
+                    <form class="cell-form no-print" method="POST" action="{{ url_for('edit_cell') }}">
+                      <input type="hidden" name="class" value="{{ cname }}">
+                      <input type="hidden" name="day_idx" value="{{ dindex }}">
+                      <input type="hidden" name="slot_idx" value="{{ sindex }}">
+                      <div class="d-flex gap-1 justify-content-center">
+                        <select name="subject" class="form-select form-select-sm" required>
+                          {% for sub in class_subjects[cname] %}
+                            <option value="{{ sub.subject }}">{{ sub.subject }}</option>
+                          {% endfor %}
+                        </select>
+                        <select name="teacher" class="form-select form-select-sm">
+                          <option value="">(auto/none)</option>
+                          {% for t in all_teachers %}
+                            <option value="{{ t.name }}">{{ t.name }}</option>
+                          {% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary">Update</button>
+                      </div>
+                    </form>
+                  </div>
+                </td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

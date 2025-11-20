@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Manage Data - Timetable AI{% endblock %}
+{% block body %}
+<div class="container mt-4">
+  <h2 class="text-center text-primary mb-4">📘 Manage Teachers & Classes</h2>
+
+  <div class="text-center mb-4 d-flex flex-wrap justify-content-center gap-2">
+    <a href="{{ url_for('configure') }}" class="btn btn-secondary">⚙ Configure Slots</a>
+    <a href="{{ url_for('availability') }}" class="btn btn-warning">🕒 Teacher Availability</a>
+    <a href="{{ url_for('manage') }}" class="btn btn-info">👩‍🏫 Manage Data</a>
+    <a href="{{ url_for('generate') }}" class="btn btn-success">🧠 Generate</a>
+    <a href="{{ url_for('view') }}" class="btn btn-primary">📅 View Timetable</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">👩‍🏫 Add Teacher</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="add_teacher">
+            <div class="col-md-5">
+              <input class="form-control" name="teacher_name" placeholder="Teacher Name" required>
+            </div>
+            <div class="col-md-4">
+              <input class="form-control" name="teacher_subject" placeholder="Subject/Expertise (e.g., CN)">
+            </div>
+            <div class="col-md-3">
+              <input class="form-control" name="teacher_email" type="email" placeholder="Email (opt)">
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary">Add / Update</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-danger text-white">➖ Remove Teacher</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="remove_teacher">
+            <div class="col-8">
+              <select class="form-select" name="teacher_remove">
+                {% for t in teachers %}
+                <option value="{{ t.name }}">{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-4 d-flex gap-2">
+              <button class="btn btn-danger w-100">Remove</button>
+              <button class="btn btn-warning w-100" name="action" value="force_remove_teacher" type="submit">Force</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-info text-white">🏫 Add Class</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="add_class">
+            <div class="col-9">
+              <input class="form-control" name="class_name" placeholder="Class Name" required>
+            </div>
+            <div class="col-3">
+              <button class="btn btn-info text-white w-100">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-secondary text-white">🗑 Remove Class</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="remove_class">
+            <div class="col-9">
+              <select class="form-select" name="class_remove">
+                {% for c in classes %}
+                <option value="{{ c.name }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-3">
+              <button class="btn btn-secondary text-white w-100">Remove</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-success text-white">📚 Add Subject to Class</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="add_subject">
+
+            <div class="col-md-4">
+              <select class="form-select" name="class_for_subject" required>
+                <option value="">-- Select Class --</option>
+                {% for c in classes %}
+                <option value="{{ c.name }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <input class="form-control" name="subject_name" placeholder="Subject Name" required>
+            </div>
+
+            <div class="col-md-4">
+              <input class="form-control" name="ppw" type="number" min="1" placeholder="Periods per Week" required>
+            </div>
+
+            <div class="col-md-4">
+              <input class="form-control" name="credits" type="number" min="0" step="1" placeholder="Credits" required>
+            </div>
+
+            <div class="col-md-4">
+              <select class="form-select" name="subject_teacher">
+                <option value="">-- Teacher (leave empty to auto-assign) --</option>
+                {% for t in teachers %}
+                <option value="{{ t.name }}">{{ t.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-center">
+              <input class="form-check-input me-2" type="checkbox" name="is_lab" id="is_lab">
+              <label class="form-check-label" for="is_lab">Is Lab?</label>
+            </div>
+
+            <div class="col-md-2">
+              <input class="form-control" name="span" type="number" min="1" value="2" title="Span (for labs)">
+            </div>
+
+            <div class="col-12">
+              <button class="btn btn-success">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-dark text-white">🗑 Remove Subject from a Class</div>
+        <div class="card-body">
+          <form method="POST" class="row g-2">
+            <input type="hidden" name="action" value="remove_subject">
+            <div class="col-md-5">
+              <select class="form-select" name="class_remove_subject" required>
+                <option value="">-- Select Class --</option>
+                {% for c in classes %}
+                <option value="{{ c.name }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-5">
+              <input class="form-control" name="subject_remove" placeholder="Subject Name (e.g., CN, WP)" required>
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-secondary w-100">Remove</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-dark text-white">📋 Existing Data</div>
+        <div class="card-body">
+          <h5>Teachers</h5>
+          <ul>
+            {% for t in teachers %}
+            <li>
+              {{ t.name }}
+              {% if t.subject %} — <span class="text-muted">{{ t.subject }}</span>{% endif %}
+              {% if t.email %} — <span class="text-muted">{{ t.email }}</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+
+          <h5 class="mt-3">Classes & Subjects</h5>
+          <ul>
+            {% for c in classes_with_subs %}
+              <li><b>{{ c.name }}</b>
+                {% if c.subjects and c.subjects|length > 0 %}
+                <ul>
+                  {% for s in c.subjects %}
+                    <li>
+                      {{ s.subject }} — {{ s.periods_per_week }} pw
+                      {% if s.type == 'Lab' %}(Lab{% if s.span %}, span {{ s.span }}{% endif %}){% endif %}
+                      — credits: {{ s.credits or 0 }}
+                      — teacher: {{ s.teacher or '-' }}
+                    </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                  <span class="text-muted">No subjects yet</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

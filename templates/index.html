@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="container py-5">
+  <h1 class="mb-4">Welcome — AI Timetable Generator</h1>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h5>Configure</h5>
+        <p>Set time slots, mark Break/Lunch, set lab span.</p>
+        <a class="btn btn-primary" href="{{ url_for('configure') }}">Configure Slots</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h5>Manage Data</h5>
+        <p>Add teachers, classes and subjects (with credits).</p>
+        <a class="btn btn-primary" href="{{ url_for('manage') }}">Manage</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3">
+        <h5>Generate</h5>
+        <p>Produce timetables (credits → morning priority).</p>
+        <a class="btn btn-primary" href="{{ url_for('generate') }}">Generate</a>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 text-muted">
+    <b>Current:</b> Teachers {{ tcount }}, Classes {{ ccount }}, Assignments {{ acount }}
+  </div>
+</div>
+{% endblock %}
